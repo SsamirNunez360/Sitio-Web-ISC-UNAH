@@ -8,4 +8,5 @@
 
 return [
     'usuarios' => [App\Models\User::class, 'username', 'Usuarios'],
+    'areas' => [App\Models\Area::class, 'nombre', 'Áreas'],
 ];

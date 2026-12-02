@@ -54,6 +54,22 @@
     {
       "key": "area_oficial_id",
       "value": ""
+    },
+    {
+      "key": "isc305_id",
+      "value": ""
+    },
+    {
+      "key": "isc321_id",
+      "value": ""
+    },
+    {
+      "key": "asignatura_id",
+      "value": ""
+    },
+    {
+      "key": "num",
+      "value": ""
     }
   ],
   "item": [
@@ -2649,6 +2665,866 @@
               "path": [
                 "areas",
                 "{{area_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Asignaturas y malla",
+      "item": [
+        {
+          "name": "Malla completa (público)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/malla",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "malla"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('53 asignaturas y 216 UV', () => { pm.expect(j.totales.asignaturas).to.eql(53); pm.expect(j.totales.uv).to.eql(216); });",
+                  "pm.test('8 áreas', () => pm.expect(j.areas.length).to.eql(8));",
+                  "const id = c => j.asignaturas.find(a => a.codigo === c).id;",
+                  "pm.test('Física I requiere Cálculo I y Vectores', () => pm.expect(j.asignaturas.find(a => a.codigo === 'FS-100').requisitos).to.have.members([id('MM-201'), id('MM-211')]));",
+                  "pm.collectionVariables.set('area_oficial_id', j.areas[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar asignaturas en orden del plan (público)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas?per_page=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('54 registros (53 + práctica)', () => pm.expect(j.meta.total).to.eql(54));",
+                  "pm.test('Empieza por ISC-101', () => pm.expect(j.data[0].codigo).to.eql('ISC-101'));",
+                  "pm.test('Trae el área con color', () => pm.expect(j.data[0].area.color).to.match(/^#/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar por año y periodo (público)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas?anio=3&periodo=3",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas"
+              ],
+              "query": [
+                {
+                  "key": "anio",
+                  "value": "3"
+                },
+                {
+                  "key": "periodo",
+                  "value": "3"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Incluye Programación Web', () => pm.expect(pm.response.json().data.map(a => a.codigo)).to.include('ISC-305'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar asignatura (público)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas?buscar=web",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "web"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Encuentra ISC-305', () => pm.expect(pm.response.json().data[0].codigo).to.eql('ISC-305'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver por código ISC-305 (público)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas/codigo/isc-305",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas",
+                "codigo",
+                "isc-305"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const a = pm.response.json().data;",
+                  "pm.test('4 UV', () => pm.expect(a.uv).to.eql(4));",
+                  "pm.test('Requiere ISC-321', () => pm.expect(a.requisitos.map(r => r.codigo)).to.include('ISC-321'));",
+                  "pm.test('Habilita ISC-407 e ISC-415', () => pm.expect(a.habilita.map(r => r.codigo)).to.include.members(['ISC-407','ISC-415']));",
+                  "pm.collectionVariables.set('isc305_id', a.id);",
+                  "pm.collectionVariables.set('isc321_id', a.requisitos.find(r => r.codigo === 'ISC-321').id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Código inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas/codigo/ISC-999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas",
+                "codigo",
+                "ISC-999"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login editor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"editor\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_editor', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear asignatura",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"area_id\": {{area_oficial_id}},\n  \"codigo\": \"prb-{{num}}\",\n  \"nombre\": \"Asignatura de prueba\",\n  \"uv\": 4,\n  \"anio\": 4,\n  \"periodo\": 1,\n  \"columna\": 3,\n  \"tipo\": \"carrera\",\n  \"es_laboratorio\": true,\n  \"requisitos\": [\n    {{isc305_id}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('num', String(100 + Math.floor(Math.random() * 900)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const a = pm.response.json().data;",
+                  "pm.test('Código en mayúsculas', () => pm.expect(a.codigo).to.eql('PRB-' + pm.collectionVariables.get('num')));",
+                  "pm.test('Requisito guardado', () => pm.expect(a.requisitos[0].codigo).to.eql('ISC-305'));",
+                  "pm.collectionVariables.set('asignatura_id', a.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Requisito en un periodo posterior (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"area_id\": {{area_oficial_id}},\n  \"nombre\": \"Requisito imposible\",\n  \"uv\": 3,\n  \"anio\": 1,\n  \"periodo\": 1,\n  \"tipo\": \"carrera\",\n  \"requisitos\": [\n    {{isc305_id}}\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('Explica el problema', () => pm.expect(pm.response.json().errors.requisitos[0]).to.include('periodo anterior'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Código con formato inválido (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"area_id\": {{area_oficial_id}},\n  \"codigo\": \"ABC305\",\n  \"nombre\": \"Mal código\",\n  \"uv\": 3,\n  \"anio\": 1,\n  \"periodo\": 1,\n  \"tipo\": \"carrera\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('Error en código', () => pm.expect(pm.response.json().errors).to.have.property('codigo'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar asignatura",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas/{{asignatura_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas",
+                "{{asignatura_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Asignatura de prueba editada\",\n  \"uv\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const a = pm.response.json().data;",
+                  "pm.test('Cambió nombre y UV', () => { pm.expect(a.nombre).to.include('editada'); pm.expect(a.uv).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar una asignatura que es requisito (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas/{{isc321_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas",
+                "{{isc321_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));",
+                  "pm.test('Dice de qué es requisito', () => pm.expect(pm.response.json().message).to.include('ISC-305'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar un área con asignaturas (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas/{{area_oficial_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas",
+                "{{area_oficial_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editor intenta crear asignatura (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"No permitido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar asignatura de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas/{{asignatura_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas",
+                "{{asignatura_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asignaturas en la papelera",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/papelera/asignaturas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "papelera",
+                "asignaturas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Aparece', () => pm.expect(pm.response.json().data.map(r => r.id)).to.include(Number(pm.collectionVariables.get('asignatura_id'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restaurar asignatura",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/papelera/asignaturas/{{asignatura_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "papelera",
+                "asignaturas",
+                "{{asignatura_id}}",
+                "restaurar"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar la asignatura de prueba (limpieza)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas/{{asignatura_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas",
+                "{{asignatura_id}}"
               ]
             }
           },

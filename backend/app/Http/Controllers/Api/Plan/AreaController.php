@@ -63,11 +63,13 @@ class AreaController extends Controller
     }
 
     /**
-     * Borrado lógico (va a la papelera).
+     * Borrado lógico (va a la papelera). 409 si tiene asignaturas.
      */
     public function destroy(int $id): JsonResponse
     {
-        Area::findOrFail($id)->delete();
+        $area = Area::findOrFail($id);
+        $this->verificarEliminable($area);
+        $area->delete();
 
         return response()->json(null, 204);
     }

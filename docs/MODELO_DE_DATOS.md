@@ -504,45 +504,33 @@ Con token (los permisos exactos están en `ROLES_Y_PERMISOS.md`):
 | Mejor alumno de cada clase | `GET /mis-secciones` (docente) · `apiResource /mejores-seccion` · `POST /mejores-seccion/{id}/publicar` |
 | Alumno del mes | `apiResource /convocatorias-mes` · `POST .../cerrar` · `/aprobar` · `/publicar` · `GET .../ranking` · `apiResource /convocatorias-mes/{id}/evaluaciones` |
 
-## 6. Orden sugerido de commits
+## 6. Orden de commits
 
-Un commit por funcionalidad. Cada CRUD incluye migración, modelo, Form Requests, Resource, Policy, controlador con paginación, rutas, seeder y sus solicitudes en Postman. Organización en módulos y reglas de código en [`ARQUITECTURA.md`](ARQUITECTURA.md).
+Un commit por funcionalidad. Cada CRUD incluye migración, modelo, Form Requests, Resource, controlador con paginación, rutas, seeder y sus pruebas en Postman. El frontend se construye **por módulo**, justo después de su backend, para tener partes completas y visibles desde el inicio. Organización en módulos y reglas de código en [`ARQUITECTURA.md`](ARQUITECTURA.md).
 
-**Núcleo**
-1. Roles, usuarios y login con Sanctum (por usuario o correo).
-2. CRUD de usuarios con paginación (trait `Filtrable`).
-3. Bitácora y papelera.
-
-**Módulo 1 · Plan de estudio**
-4. CRUD de áreas.
-5. CRUD de asignaturas con requisitos y seeder del plan 2026.
-
-**Módulo 2 · Maestros**
-6. CRUD de docentes y títulos, con clases que pueden impartir.
-7. Solicitudes de cambio de perfil y aprobación.
-
-**Módulo 3 · Comunicación**
-8. CRUD de noticias.
-9. CRUD de eventos.
-10. CRUD de actividades con galería de fotos.
-
-**Módulo 4 · Apertura de clases**
-11. CRUD de periodos y laboratorios.
-12. CRUD de demandas por periodo.
-13. Propuestas y CRUD de secciones con detección de choques.
-14. Flujo enviar, aprobar, devolver y publicar.
-
-**Módulo 5 · Reconocimientos**
-15. CRUD de estudiantes.
-16. Alumno del periodo y mejor alumno de cada clase.
-17. Alumno del mes: convocatorias, evaluaciones y publicación.
-
-**Frontend (Angular 19 con SSR)**
-18. Estructura, estilos, layout, login y paginador reutilizable.
-19. Sitio público: inicio con carrusel, la carrera, plan de estudio y maestros.
-20. Sitio público: noticias, eventos, galería, tablero de clases y reconocimientos.
-21. Panel administrativo de los 5 módulos.
-
-**Cierre**
-22. Colección de Postman, `README.md` y `docs/` finales.
-23. Extras: plano 2D y modelo 3D de laboratorios.
+| # | Commit | Estado |
+|---|---|---|
+| — | Crear proyecto Laravel · Documentación del proyecto | Hecho |
+| 1 | Roles, usuarios y login con Sanctum (usuario o correo) | Hecho |
+| 2 | CRUD de usuarios con paginación, búsqueda, filtros y permisos por rol | Hecho |
+| 3 | Bitácora de auditoría automática y papelera con restauración | Hecho |
+| 4 | Módulo 1 · CRUD de áreas del conocimiento | Hecho |
+| 5 | Módulo 1 · CRUD de asignaturas con requisitos, seeder del plan 2026 y `GET /malla` | |
+| 6 | **Frontend** · Angular 19 con SSR, guía de estilo, encabezado, pie y login | |
+| 7 | **Frontend** · "La carrera", plan de estudio y flujograma interactivo | |
+| 8 | Módulo 2 · Docentes, títulos y clases que pueden impartir | |
+| 9 | **Frontend** · Directorio de Maestros y perfil | |
+| 10 | Módulo 2 · Solicitudes de cambio de perfil y aprobación | |
+| 11 | Módulo 3 · Noticias y eventos | |
+| 12 | Módulo 3 · Actividades con galería de fotos | |
+| 13 | **Frontend** · Inicio con carrusel, noticias, eventos y galería | |
+| 14 | Módulo 4 · Periodos, laboratorios y demanda | |
+| 15 | Módulo 4 · Propuestas y secciones con detección de choques | |
+| 16 | Módulo 4 · Flujo enviar, aprobar, devolver y publicar | |
+| 17 | **Frontend** · Tablero público de clases aperturadas | |
+| 18 | Módulo 5 · Estudiantes, alumno del periodo y mejor alumno de cada clase | |
+| 19 | Módulo 5 · Alumno del mes | |
+| 20 | **Frontend** · Reconocimientos | |
+| 21 | **Frontend** · Panel administrativo de los 5 módulos | |
+| 22 | SEO (sitemap, datos estructurados), Postman, `README.md` y `docs/` finales | |
+| 23 | Extras: plano 2D y modelo 3D de laboratorios | |

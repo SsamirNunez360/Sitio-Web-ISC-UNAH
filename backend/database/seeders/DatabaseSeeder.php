@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             UserSeeder::class,
             AreaSeeder::class,
+            AsignaturaSeeder::class,
         ]);
     }
 }

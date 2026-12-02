@@ -1,0 +1,55 @@
+codigo,nombre,uv,anio,periodo,columna,tipo,area,requisitos
+ISC-101,Introducción a la Ingeniería en Sistemas Computacionales,4,1,1,1,carrera,ingenieria-software,
+EG-011,Español General,4,1,1,2,general,formacion-general,
+MM-110,Matemática I,5,1,1,3,general,ciencias-basicas,
+SC-101,Sociología,4,1,1,4,general,formacion-general,
+IN-101,Optativa I: Campo de las Lenguas Extranjeras (Inglés I),4,1,1,5,optativa,formacion-general,
+ISC-102,Programación Estructurada,4,1,2,1,carrera,ingenieria-software,ISC-101
+FF-101,Filosofía,4,1,2,2,general,formacion-general,
+MM-111,Geometría y Trigonometría,5,1,2,4,general,ciencias-basicas,
+IN-102,Inglés II,4,1,2,5,general,formacion-complementaria,IN-101
+ISC-103,Programación Orientada a Objetos,5,1,3,1,carrera,ingenieria-software,ISC-102
+MM-201,Cálculo I,5,1,3,3,general,ciencias-basicas,MM-110;MM-111
+MM-211,Vectores y Matrices,3,1,3,4,general,ciencias-basicas,MM-110;MM-111
+IN-103,Inglés III,4,1,3,5,general,formacion-complementaria,IN-102
+MM-420,Matemática Discreta,4,2,1,2,general,ciencias-basicas,MM-110
+MM-202,Cálculo II,5,2,1,3,general,ciencias-basicas,MM-201;MM-211
+FS-100,Física I,5,2,1,4,general,ciencias-basicas,MM-201;MM-211
+HH-101,Historia de Honduras,4,2,1,5,general,formacion-general,
+ISC-204,Paradigmas de Programación,4,2,2,1,carrera,ingenieria-software,ISC-103
+MM-401,Estadística I,3,2,2,3,general,ciencias-basicas,MM-202
+FS-200,Física II,5,2,2,4,general,ciencias-basicas,FS-100;MM-202
+,Optativa II: Campo de las Humanidades,3,2,2,5,optativa,formacion-general,
+,Optativa III: Campo de las Artes y del Deporte,3,2,3,1,optativa,formacion-general,
+ISC-211,Estructuras de Datos,4,2,3,2,carrera,teoria-computacion,MM-420;MM-211;ISC-103
+AGE-102,Administración,4,2,3,3,general,formacion-complementaria,MM-401
+IE-326,Instalaciones Eléctricas para Centros de Datos,4,2,3,4,carrera,formacion-complementaria,FS-200
+ISC-321,Fundamentos de Base de Datos,5,3,1,1,carrera,administracion-informacion,MM-420
+ISC-351,Contabilidad Financiera,4,3,1,3,carrera,formacion-complementaria,AGE-102
+ISC-331,Redes de Datos I,4,3,1,4,carrera,infraestructura-ti,IE-326
+ISC-333,Sistemas Operativos I,4,3,1,5,carrera,infraestructura-ti,ISC-211
+ISC-312,Teoría de la Computación,4,3,2,2,carrera,teoria-computacion,ISC-211;ISC-204
+ISC-341,Sistemas de Información,4,3,2,3,carrera,computacion-empresarial,ISC-351
+ISC-332,Redes de Datos II,4,3,2,4,carrera,infraestructura-ti,ISC-331
+ISC-334,Sistemas Operativos II,4,3,2,5,carrera,infraestructura-ti,ISC-333
+ISC-305,Programación Web,4,3,3,1,carrera,ingenieria-software,ISC-321
+ISC-313,Compiladores,4,3,3,2,carrera,teoria-computacion,ISC-312
+ISC-306,Análisis de Requerimientos,4,3,3,3,carrera,ingenieria-software,ISC-341;ISC-321
+ISC-336,Diseño Digital,4,3,3,5,carrera,infraestructura-ti,ISC-334
+ISC-407,Programación Móvil,5,4,1,1,carrera,ingenieria-software,ISC-305
+ISC-414,Inteligencia Artificial,4,4,1,2,carrera,teoria-computacion,ISC-313;MM-401
+ISC-435,Administración de Servidores,4,4,1,4,carrera,infraestructura-ti,ISC-334;ISC-332
+ISC-437,Arquitectura de Computadoras,4,4,1,5,carrera,infraestructura-ti,ISC-336
+ISC-408,Ingeniería del Software,4,4,2,1,carrera,ingenieria-software,ISC-306;ISC-407
+ISC-422,Administración de Base de Datos,4,4,2,2,carrera,administracion-informacion,ISC-321
+ISC-442,Seguridad Informática,4,4,2,4,carrera,computacion-empresarial,ISC-435
+ISC-443,Industria de TI,4,4,2,5,carrera,computacion-empresarial,ISC-306
+ISC-409,Calidad de Software,4,4,3,1,carrera,ingenieria-software,ISC-408
+ISC-423,Ciencia de Datos,4,4,3,2,carrera,administracion-informacion,ISC-422
+ISC-415,Tecnologías Emergentes,4,4,3,3,carrera,teoria-computacion,ISC-305;ISC-437;ISC-332
+ISC-445,Proyectos de TI,4,4,3,5,carrera,computacion-empresarial,ISC-443;ISC-442
+,Optativa IV: Campo de las Ciencias Naturales,3,5,1,2,optativa,formacion-general,
+ISC-552,Seminario de Investigación,4,5,1,3,carrera,formacion-complementaria,ISC-415;ISC-445;ISC-423
+ISC-544,Auditoría Informática,4,5,1,4,carrera,computacion-empresarial,ISC-442;ISC-306
+ISC-546,Ejecución de Proyectos de TI,4,5,1,5,carrera,computacion-empresarial,ISC-445
+,Práctica Profesional Supervisada,0,5,2,1,practica,formacion-general,TODO_EL_PLAN

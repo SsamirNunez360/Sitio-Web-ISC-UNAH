@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
+use App\Models\Bitacora;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,6 +31,7 @@ class AuthController extends Controller
         $minutos = config('sanctum.expiration');
         $expira = now()->addMinutes($minutos);
         $token = $user->createToken('api', ['*'], $expira)->plainTextToken;
+        Bitacora::registrar('login', $user, "Inicio de sesión de {$user->username}", usuario: $user);
 
         return response()->json([
             'token' => $token,
@@ -44,6 +46,7 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
+        Bitacora::registrar('logout', $request->user(), "Cierre de sesión de {$request->user()->username}");
         $request->user()->currentAccessToken()->delete();
 
         return response()->json(['message' => 'Sesión cerrada.']);

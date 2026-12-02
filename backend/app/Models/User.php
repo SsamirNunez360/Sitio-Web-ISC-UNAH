@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\Filtrable;
+use App\Models\Concerns\RegistraBitacora;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -19,7 +20,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use Filtrable, HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use Filtrable, HasApiTokens, HasFactory, Notifiable, RegistraBitacora, SoftDeletes;
 
     protected array $buscables = ['name', 'username', 'email'];
 
@@ -51,5 +52,20 @@ class User extends Authenticatable
     public function tieneRol(string ...$roles): bool
     {
         return in_array($this->role?->nombre, $roles, true);
+    }
+
+    public function etiquetaBitacora(): string
+    {
+        return "Usuario {$this->username}";
+    }
+
+    /**
+     * La papelera no restaura un usuario cuyo rol está eliminado.
+     */
+    public function motivoParaNoRestaurar(): ?string
+    {
+        $rol = Role::withTrashed()->find($this->role_id);
+
+        return $rol?->trashed() ? 'Primero restaure el rol de este usuario.' : null;
     }
 }

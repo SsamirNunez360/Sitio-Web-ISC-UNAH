@@ -3,6 +3,7 @@
 namespace App\Services\Nucleo;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -40,14 +41,17 @@ class Papelera
     public function restaurar(string $tipo, int $id): Model
     {
         [$clase] = $this->tipo($tipo);
-        $registro = $clase::onlyTrashed()->findOrFail($id);
 
-        if (method_exists($registro, 'motivoParaNoRestaurar') && $motivo = $registro->motivoParaNoRestaurar()) {
-            throw ValidationException::withMessages(['id' => $motivo]);
-        }
+        return DB::transaction(function () use ($clase, $id) {
+            $registro = $clase::onlyTrashed()->lockForUpdate()->findOrFail($id);
 
-        $registro->restore();
+            if (method_exists($registro, 'motivoParaNoRestaurar') && $motivo = $registro->motivoParaNoRestaurar()) {
+                throw ValidationException::withMessages(['id' => $motivo]);
+            }
 
-        return $registro;
+            $registro->restore();
+
+            return $registro;
+        });
     }
 }

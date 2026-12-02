@@ -10,6 +10,7 @@ use App\Models\Area;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class AreaController extends Controller
 {
@@ -63,14 +64,26 @@ class AreaController extends Controller
     }
 
     /**
-     * Borrado lógico (va a la papelera). 409 si tiene asignaturas.
+     * Borrado suave (va a la papelera) con transacción y deleted_by. 409 si tiene asignaturas.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(int $id): Response
     {
-        $area = Area::findOrFail($id);
-        $this->verificarEliminable($area);
-        $area->delete();
+        $this->enviarAPapelera(Area::class, $id);
 
-        return response()->json(null, 204);
+        return response()->noContent();
+    }
+
+    /** GET /api/areas/papelera — áreas eliminadas, con quién y cuándo. */
+    public function papelera(Request $request): AnonymousResourceCollection
+    {
+        $areas = Area::onlyTrashed()->orderByDesc('deleted_at')->paginate($this->porPagina($request));
+
+        return AreaResource::collection($areas->withQueryString());
+    }
+
+    /** POST /api/areas/{id}/restaurar */
+    public function restaurar(int $id): AreaResource
+    {
+        return new AreaResource($this->sacarDePapelera(Area::class, $id));
     }
 }

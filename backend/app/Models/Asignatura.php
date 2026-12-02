@@ -4,14 +4,12 @@ namespace App\Models;
 
 use App\Models\Concerns\Filtrable;
 use App\Models\Concerns\RegistraBitacora;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Asignatura extends Model
+class Asignatura extends ModelBase
 {
-    use Filtrable, RegistraBitacora, SoftDeletes;
+    use Filtrable, RegistraBitacora;
 
     public const TIPOS = ['carrera', 'general', 'optativa', 'practica'];
 

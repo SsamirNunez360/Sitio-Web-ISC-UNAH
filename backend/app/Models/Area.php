@@ -4,13 +4,11 @@ namespace App\Models;
 
 use App\Models\Concerns\Filtrable;
 use App\Models\Concerns\RegistraBitacora;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Area extends Model
+class Area extends ModelBase
 {
-    use Filtrable, RegistraBitacora, SoftDeletes;
+    use Filtrable, RegistraBitacora;
 
     protected array $buscables = ['nombre', 'descripcion'];
 

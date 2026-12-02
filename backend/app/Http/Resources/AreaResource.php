@@ -16,6 +16,7 @@ class AreaResource extends JsonResource
             'color' => $this->color,
             'descripcion' => $this->descripcion,
             'orden' => $this->orden,
+            'auditoria' => new AuditoriaResource($this->resource),
         ];
     }
 }

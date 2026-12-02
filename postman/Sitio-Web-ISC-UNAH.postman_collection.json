@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Sitio Web ISC UNAH Choluteca — API",
-    "description": "Colección de pruebas de la API (ISC-305). Variables: base_url, password (contraseña de los usuarios demo, SEED_PASSWORD) y token (se llena solo al iniciar sesión). No contiene secretos.",
+    "description": "Colección de pruebas de la API (ISC-305). Variables: base_url, password (contraseña de los usuarios demo, SEED_PASSWORD) y token (se llena solo al iniciar sesión). No contiene secretos. Carpeta 06: auditoría de responsables con dos usuarios (admin y soporte).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -69,6 +69,26 @@
     },
     {
       "key": "num",
+      "value": ""
+    },
+    {
+      "key": "token_a",
+      "value": ""
+    },
+    {
+      "key": "token_b",
+      "value": ""
+    },
+    {
+      "key": "usuario_a_id",
+      "value": ""
+    },
+    {
+      "key": "usuario_b_id",
+      "value": ""
+    },
+    {
+      "key": "auditoria_area_id",
       "value": ""
     }
   ],
@@ -3525,6 +3545,575 @@
               "path": [
                 "asignaturas",
                 "{{asignatura_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Auditoría (dos usuarios)",
+      "description": "Guía de borrado suave y auditoría: crea A (admin), actualiza B (soporte), elimina A y restaura B. Verifica created_by, updated_by y deleted_by con el usuario de cada token. Ejecute la carpeta completa en orden.",
+      "item": [
+        {
+          "name": "Login A (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Usuario A. Guarda token_a y usuario_a_id (no se asume que admin tenga id 1)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('token_a', j.token);",
+                  "pm.collectionVariables.set('usuario_a_id', j.usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login B (soporte)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"soporte\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Usuario B: segundo administrador de demostración."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('token_b', j.token);",
+                  "pm.collectionVariables.set('usuario_b_id', j.usuario.id);",
+                  "pm.test('A y B son usuarios distintos', () => pm.expect(j.usuario.id).to.not.eql(pm.collectionVariables.get('usuario_a_id')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1. A crea un área",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Auditoría {{sufijo}}\",\n  \"color\": \"#4E9AB8\",\n  \"descripcion\": \"Prueba de responsables\",\n  \"created_by\": 999,\n  \"deleted_at\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_a}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "El cuerpo trae created_by y deleted_at falsos a propósito: el servidor los ignora y usa el usuario del token."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sufijo', Date.now().toString().slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const a = pm.response.json().data;",
+                  "const A = Number(pm.collectionVariables.get('usuario_a_id'));",
+                  "pm.test('created_by es A', () => pm.expect(a.auditoria.created_by).to.eql(A));",
+                  "pm.test('updated_by y deleted_by en null', () => { pm.expect(a.auditoria.updated_by).to.eql(null); pm.expect(a.auditoria.deleted_by).to.eql(null); });",
+                  "pm.collectionVariables.set('auditoria_area_id', a.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. B actualiza el área",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas/{{auditoria_area_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas",
+                "{{auditoria_area_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Auditoría {{sufijo}} editada\",\n  \"updated_by\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_b}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const a = pm.response.json().data;",
+                  "pm.test('Nombre actualizado', () => pm.expect(a.nombre).to.include('editada'));",
+                  "pm.test('updated_by es B', () => pm.expect(a.auditoria.updated_by).to.eql(Number(pm.collectionVariables.get('usuario_b_id'))));",
+                  "pm.test('created_by se conserva (A)', () => pm.expect(a.auditoria.created_by).to.eql(Number(pm.collectionVariables.get('usuario_a_id'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. A elimina el área (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas/{{auditoria_area_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas",
+                "{{auditoria_area_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_a}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Borrado suave en una transacción: guarda deleted_by y deleted_at; la fila sigue en la base."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204 sin cuerpo', () => { pm.response.to.have.status(204); pm.expect(pm.response.text()).to.eql(''); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. El área ya no aparece (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas/{{auditoria_area_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas",
+                "{{auditoria_area_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Papelera de áreas: deleted_by es A",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas/papelera",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas",
+                "papelera"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const id = Number(pm.collectionVariables.get('auditoria_area_id'));",
+                  "const a = pm.response.json().data.find(x => x.id === id);",
+                  "pm.test('Está en la papelera', () => pm.expect(a).to.be.an('object'));",
+                  "pm.test('deleted_by es A', () => pm.expect(a.auditoria.deleted_by).to.eql(Number(pm.collectionVariables.get('usuario_a_id'))));",
+                  "pm.test('deleted_at lleno', () => pm.expect(a.auditoria.deleted_at).to.be.a('string'));",
+                  "pm.test('updated_by sigue siendo B', () => pm.expect(a.auditoria.updated_by).to.eql(Number(pm.collectionVariables.get('usuario_b_id'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. B restaura el área",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas/{{auditoria_area_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas",
+                "{{auditoria_area_id}}",
+                "restaurar"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_b}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const a = pm.response.json().data;",
+                  "pm.test('deleted_by y deleted_at en null', () => { pm.expect(a.auditoria.deleted_by).to.eql(null); pm.expect(a.auditoria.deleted_at).to.eql(null); });",
+                  "pm.test('updated_by es B (quien restauró)', () => pm.expect(a.auditoria.updated_by).to.eql(Number(pm.collectionVariables.get('usuario_b_id'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Sin token no cambia nada (401)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas/{{auditoria_area_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas",
+                "{{auditoria_area_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Sin token y sin cookies. En Postman borre las cookies de 127.0.0.1 si las hubiera."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Papelera de asignaturas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/asignaturas/papelera",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "asignaturas",
+                "papelera"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Paginada', () => pm.expect(pm.response.json().meta).to.have.property('per_page'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Limpieza: A elimina el área de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/areas/{{auditoria_area_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "areas",
+                "{{auditoria_area_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_a}}",
+                  "type": "string"
+                }
               ]
             }
           },

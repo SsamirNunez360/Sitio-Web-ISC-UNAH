@@ -10,6 +10,7 @@ use App\Models\Asignatura;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class AsignaturaController extends Controller
 {
@@ -63,14 +64,26 @@ class AsignaturaController extends Controller
         return new AsignaturaResource($asignatura->load(['area', 'requisitos', 'habilita']));
     }
 
-    /** Borrado lógico. 409 si es requisito de otra asignatura activa. */
-    public function destroy(int $id): JsonResponse
+    /** Borrado suave con transacción y deleted_by. 409 si es requisito de otra asignatura activa. */
+    public function destroy(int $id): Response
     {
-        $asignatura = Asignatura::findOrFail($id);
-        $this->verificarEliminable($asignatura);
-        $asignatura->delete();
+        $this->enviarAPapelera(Asignatura::class, $id);
 
-        return response()->json(null, 204);
+        return response()->noContent();
+    }
+
+    /** GET /api/asignaturas/papelera — asignaturas eliminadas, con quién y cuándo. */
+    public function papelera(Request $request): AnonymousResourceCollection
+    {
+        $asignaturas = Asignatura::onlyTrashed()->with('area')->orderByDesc('deleted_at')->paginate($this->porPagina($request));
+
+        return AsignaturaResource::collection($asignaturas->withQueryString());
+    }
+
+    /** POST /api/asignaturas/{id}/restaurar — 422 si su área está en la papelera. */
+    public function restaurar(int $id): AsignaturaResource
+    {
+        return new AsignaturaResource($this->sacarDePapelera(Asignatura::class, $id)->load('area'));
     }
 
     private function guardar(Asignatura $asignatura, array $datos): void

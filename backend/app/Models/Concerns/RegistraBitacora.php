@@ -42,11 +42,11 @@ trait RegistraBitacora
     }
 
     /**
-     * Quita campos ocultos, contraseñas y fechas de control.
+     * Quita campos ocultos, contraseñas, fechas de control y responsables (ya están en cada fila).
      */
     public function datosBitacora(array $datos): array
     {
-        $excluir = array_merge($this->getHidden(), ['password', 'remember_token', 'created_at', 'updated_at', 'deleted_at']);
+        $excluir = array_merge($this->getHidden(), ['password', 'remember_token', 'created_at', 'updated_at', 'deleted_at', 'created_by', 'updated_by', 'deleted_by']);
 
         return array_diff_key($datos, array_flip($excluir));
     }

@@ -12,6 +12,12 @@ use Illuminate\Database\Seeder;
  */
 class UserSeeder extends Seeder
 {
+    /** Id del administrador demo: responsable (created_by) de los datos iniciales. */
+    public static function actor(): int
+    {
+        return User::where('username', 'admin')->value('id');
+    }
+
     public function run(): void
     {
         $password = env('SEED_PASSWORD') ?: 'IscDemo2026*';
@@ -22,6 +28,8 @@ class UserSeeder extends Seeder
 
         $usuarios = [
             ['admin', 'Administrador del sitio (demo)', Role::ADMIN],
+            // Segundo administrador para probar la auditoría con dos usuarios (crea A, edita B).
+            ['soporte', 'Soporte técnico (demo)', Role::ADMIN],
             ['jefe', 'Jefe de departamento (demo)', Role::JEFE],
             ['coordinador', 'Coordinador de carrera (demo)', Role::COORDINADOR],
             ['directiva', 'Directiva (demo)', Role::DIRECTIVA],

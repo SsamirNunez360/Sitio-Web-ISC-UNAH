@@ -24,6 +24,7 @@ class AsignaturaResource extends JsonResource
             'area' => new AreaResource($this->whenLoaded('area')),
             'requisitos' => $this->whenLoaded('requisitos', fn () => $this->requisitos->map($corta)),
             'habilita' => $this->whenLoaded('habilita', fn () => $this->habilita->map($corta)),
+            'auditoria' => new AuditoriaResource($this->resource),
         ];
     }
 }

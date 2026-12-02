@@ -9,6 +9,7 @@ use Illuminate\Database\Seeder;
 /**
  * Carga las 53 asignaturas del plan 2026 (más la práctica profesional)
  * desde database/data/plan_estudio_isc_2026.csv y después sus requisitos.
+ * El seeder corre sin eventos de modelo, así que created_by se asigna aquí (admin).
  */
 class AsignaturaSeeder extends Seeder
 {
@@ -19,6 +20,7 @@ class AsignaturaSeeder extends Seeder
         $filas = LectorCsv::filas(database_path('data/plan_estudio_isc_2026.csv'));
         $areas = Area::pluck('id', 'slug');
         $porCodigo = [];
+        $actor = UserSeeder::actor();
 
         foreach ($filas as $fila) {
             $clave = $fila['codigo'] !== '' ? ['codigo' => $fila['codigo']] : ['nombre' => $fila['nombre'], 'codigo' => null];
@@ -31,6 +33,7 @@ class AsignaturaSeeder extends Seeder
                 'periodo' => (int) $fila['periodo'],
                 'columna' => (int) $fila['columna'] ?: null,
                 'tipo' => $fila['tipo'],
+                'created_by' => $actor,
                 'es_laboratorio' => $fila['tipo'] === 'carrera' && in_array($fila['area'], self::AREAS_CON_LABORATORIO, true),
             ]);
 

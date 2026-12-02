@@ -8,6 +8,7 @@ return new class extends Migration
 {
     /**
      * Áreas del conocimiento oficiales del flujograma de la carrera.
+     * created_by / updated_by / deleted_by: auditoría de responsables (ModelBase).
      */
     public function up(): void
     {
@@ -18,6 +19,9 @@ return new class extends Migration
             $table->string('color', 7);
             $table->text('descripcion')->nullable();
             $table->unsignedSmallInteger('orden')->default(1);
+            $table->foreignId('created_by')->constrained('users');
+            $table->foreignId('updated_by')->nullable()->constrained('users');
+            $table->foreignId('deleted_by')->nullable()->constrained('users');
             $table->timestamps();
             $table->softDeletes();
         });

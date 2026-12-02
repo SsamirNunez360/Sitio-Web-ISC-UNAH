@@ -4,6 +4,8 @@
 .identidad { background: #fff; }
 .identidad__barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.6rem; padding-bottom: 0.6rem; }
 .identidad__campus img { display: block; height: 64px; width: auto; }
+.identidad__derecha { display: flex; align-items: center; gap: 1rem; }
+.identidad__facultad { display: block; height: 56px; width: auto; padding-right: 1rem; border-right: 1px solid var(--isc-gris-borde); }
 .identidad__carrera { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
 .identidad__carrera img { display: block; height: 64px; width: auto; }
 .identidad__nombre { text-align: right; color: var(--isc-azul-oscuro); font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
@@ -40,5 +42,5 @@
 
 @media (max-width: 640px) {
   .identidad__campus img, .identidad__carrera img { height: 46px; }
-  .identidad__nombre { display: none; }
+  .identidad__nombre, .identidad__facultad { display: none; }
 }

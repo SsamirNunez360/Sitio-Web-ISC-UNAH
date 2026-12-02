@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LegadoComponent } from './legado/legado.component';
+import { NombreCarreraComponent } from './nombre-carrera/nombre-carrera.component';
 
 interface Acceso {
   ruta: string;
@@ -9,7 +11,7 @@ interface Acceso {
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink],
+  imports: [RouterLink, NombreCarreraComponent, LegadoComponent],
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.scss',
 })

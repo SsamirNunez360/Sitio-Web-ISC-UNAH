@@ -1,0 +1,61 @@
+/*
+ * Los estilos base son el estado final (nombre nuevo). La animación de carga parte del
+ * nombre anterior (fill-mode both). En la repetición se usan transiciones entre fases,
+ * así no hay saltos bruscos.
+ */
+:host { display: block; --curva: cubic-bezier(0.65, 0, 0.35, 1); }
+
+.nombre { display: flex; align-items: center; justify-content: center; gap: 2.5rem; text-align: left; }
+
+.logo { position: relative; flex-shrink: 0; width: 200px; height: 200px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.logo img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.35)); }
+.logo__antes { opacity: 0; transform: rotate(140deg) scale(0.8); animation: logo-sale 1.1s 3s var(--curva) both; }
+.logo__ahora { animation: logo-entra 1.1s 3s var(--curva) both; }
+.logo__brillo { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; animation: pulso 1.4s 4.1s ease-out; }
+
+.titulo { color: #fff; font-size: 2.6rem; line-height: 1.15; margin: 0.9rem 0 0; }
+.titulo__base, .titulo__nuevo { display: block; }
+.titulo__nuevo { position: relative; width: fit-content; color: var(--isc-amarillo); clip-path: inset(0 0 0 0); animation: revela 1s 3.9s var(--curva) both; }
+.titulo__nuevo::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -0.15em; height: 4px;
+  background: var(--isc-amarillo); transform-origin: left; animation: subraya 0.7s 4.8s var(--curva) both;
+}
+
+/* Repetición: transiciones. Hacia adelante: logo → texto → subrayado. */
+.repeticion {
+  .logo img, .logo__brillo, .titulo__nuevo, .titulo__nuevo::after { animation: none; }
+  .logo img { transition: opacity 1s var(--curva) 0.2s, transform 1s var(--curva) 0.2s; }
+  .titulo__nuevo { transition: clip-path 0.9s var(--curva) 1s; }
+  .titulo__nuevo::after { transition: transform 0.6s var(--curva) 1.8s; }
+}
+.repeticion[data-fase='ahora'] .logo__brillo { animation: pulso 1.4s 1.2s ease-out; }
+
+/* Hacia atrás (en orden inverso): subrayado → texto → logo. */
+[data-fase='antes'] {
+  .logo__antes { opacity: 1; transform: none; }
+  .logo__ahora { opacity: 0; transform: rotate(-140deg) scale(0.8); }
+  .titulo__nuevo { clip-path: inset(0 100% 0 0); transition-delay: 0.3s; }
+  .titulo__nuevo::after { transform: scaleX(0); transition-delay: 0s; }
+  .logo img { transition-delay: 0.6s; }
+}
+
+@keyframes logo-sale { from { opacity: 1; transform: none; } }
+@keyframes logo-entra { from { opacity: 0; transform: rotate(-140deg) scale(0.8); } }
+@keyframes pulso {
+  from { box-shadow: 0 0 0 0 rgba(249, 205, 70, 0.8); }
+  to { box-shadow: 0 0 0 28px rgba(249, 205, 70, 0); }
+}
+@keyframes revela { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes subraya { from { transform: scaleX(0); } }
+
+@media (max-width: 768px) {
+  .nombre { flex-direction: column; gap: 1.25rem; text-align: center; }
+  .titulo__nuevo { margin-inline: auto; }
+  .logo { width: 150px; height: 150px; }
+  .titulo { font-size: 1.9rem; }
+}
+
+/* Quien prefiere menos movimiento ve directamente el estado final. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; transition-duration: 1ms !important; }
+}

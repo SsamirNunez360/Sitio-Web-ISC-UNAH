@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 | Autenticación con Sanctum (tokens Bearer).
-| Las rutas de cada módulo se agregarán en routes/api/<modulo>.php.
+| Las rutas de cada módulo están en routes/api/<modulo>.php.
 */
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -14,3 +14,5 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
 });
+
+require __DIR__.'/api/nucleo.php';

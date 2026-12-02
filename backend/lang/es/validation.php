@@ -35,6 +35,13 @@ return [
         'string' => 'El campo :attribute debe tener al menos :min caracteres.',
     ],
     'numeric' => 'El campo :attribute debe ser un número.',
+    'password' => [
+        'letters' => 'El campo :attribute debe tener al menos una letra.',
+        'mixed' => 'El campo :attribute debe tener mayúsculas y minúsculas.',
+        'numbers' => 'El campo :attribute debe tener al menos un número.',
+        'symbols' => 'El campo :attribute debe tener al menos un símbolo.',
+        'uncompromised' => 'El :attribute aparece en una filtración de datos. Elija otro.',
+    ],
     'regex' => 'El formato del campo :attribute no es válido.',
     'required' => 'El campo :attribute es obligatorio.',
     'required_if' => 'El campo :attribute es obligatorio cuando :other es :value.',

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Filtrable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,7 +19,11 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use Filtrable, HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+
+    protected array $buscables = ['name', 'username', 'email'];
+
+    protected array $ordenables = ['name', 'username', 'email', 'created_at'];
 
     protected function casts(): array
     {

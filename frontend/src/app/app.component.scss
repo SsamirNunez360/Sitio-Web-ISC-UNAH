@@ -1,0 +1,8 @@
+:host { display: flex; flex-direction: column; min-height: 100vh; }
+.principal { flex: 1; }
+
+.saltar {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--isc-amarillo); color: var(--isc-azul-oscuro); padding: 0.5rem 1rem;
+  &:focus { left: 1rem; top: 1rem; }
+}

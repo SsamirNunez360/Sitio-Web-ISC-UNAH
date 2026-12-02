@@ -1,0 +1,44 @@
+/* display: contents permite que la barra de navegación quede fija (sticky) al hacer scroll. */
+:host { display: contents; }
+
+.identidad { background: #fff; }
+.identidad__barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.6rem; padding-bottom: 0.6rem; }
+.identidad__campus img { display: block; height: 64px; width: auto; }
+.identidad__carrera { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+.identidad__carrera img { display: block; height: 64px; width: auto; }
+.identidad__nombre { text-align: right; color: var(--isc-azul-oscuro); font-weight: 700; font-size: 0.95rem; line-height: 1.25; }
+
+.navegacion {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--isc-azul-oscuro); border-bottom: 4px solid var(--isc-amarillo);
+}
+.navegacion__barra { display: flex; align-items: center; min-height: 52px; }
+.navegacion__hamburguesa {
+  display: none; background: none; border: 0; color: #fff;
+  font: inherit; font-weight: 600; cursor: pointer; padding: 0.75rem 0;
+}
+
+.menu { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; }
+.menu__lista { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.menu__enlace {
+  display: block; padding: 0.95rem 0.7rem; color: #fff; text-decoration: none;
+  font-size: 0.9rem; font-weight: 600;
+  &:hover { background: rgba(255, 255, 255, 0.1); }
+}
+.menu__enlace--activo { color: var(--isc-amarillo); box-shadow: inset 0 -3px 0 var(--isc-amarillo); }
+.menu__sesion { display: flex; gap: 0.5rem; }
+.menu__salir { background: transparent; color: #fff; border: 2px solid #fff; }
+
+@media (max-width: 1100px) {
+  .navegacion__hamburguesa { display: block; }
+  .navegacion__barra { flex-wrap: wrap; }
+  .menu { display: none; flex-direction: column; align-items: stretch; padding-bottom: 1rem; }
+  .menu--abierto { display: flex; }
+  .menu__lista { flex-direction: column; }
+  .menu__enlace--activo { box-shadow: inset 4px 0 0 var(--isc-amarillo); }
+}
+
+@media (max-width: 640px) {
+  .identidad__campus img, .identidad__carrera img { height: 46px; }
+  .identidad__nombre { display: none; }
+}

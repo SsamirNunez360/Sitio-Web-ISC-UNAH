@@ -1,0 +1,30 @@
+<section class="bienvenida">
+  <div class="contenedor bienvenida__contenido">
+    <img class="bienvenida__logo" src="img/logos/isc.webp" alt="" width="400" height="399" />
+    <span class="pildora">UNAH Campus Choluteca</span>
+    <h1 class="bienvenida__titulo">Ingeniería en Sistemas Computacionales</h1>
+    <p class="bienvenida__texto">
+      Formamos profesionales que desarrollan soluciones tecnológicas innovadoras para la transformación digital y el
+      desarrollo sostenible de la región sur y del país.
+    </p>
+    <div class="bienvenida__acciones">
+      <a routerLink="/la-carrera" class="btn btn--primario">Conozca la carrera</a>
+      <a routerLink="/clases-aperturadas" class="btn btn--secundario">Clases aperturadas</a>
+    </div>
+  </div>
+</section>
+
+<section class="seccion seccion--gris">
+  <div class="contenedor">
+    <h2>Explore la carrera</h2>
+    <div class="accesos">
+      @for (acceso of accesos; track acceso.ruta) {
+        <a [routerLink]="acceso.ruta" class="tarjeta acceso">
+          <h3>{{ acceso.titulo }}</h3>
+          <p>{{ acceso.texto }}</p>
+          <span class="acceso__ir" aria-hidden="true">Ver más →</span>
+        </a>
+      }
+    </div>
+  </div>
+</section>

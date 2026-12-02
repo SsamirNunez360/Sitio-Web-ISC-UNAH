@@ -1,0 +1,11 @@
+.acceso {
+  min-height: calc(100vh - 320px);
+  display: grid;
+  place-items: center;
+  padding: 3rem 1rem;
+  background: var(--isc-gris-fondo);
+}
+.acceso__tarjeta { width: 100%; max-width: 420px; text-align: left; }
+.acceso__logo { display: block; width: 96px; height: 96px; margin: 0 auto 1rem; }
+.acceso__titulo { text-align: center; font-size: 1.6rem; }
+.acceso__ayuda { text-align: center; margin: 0 0 1.5rem; font-size: 0.95rem; }

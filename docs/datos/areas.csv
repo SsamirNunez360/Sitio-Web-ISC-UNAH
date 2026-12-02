@@ -1,0 +1,9 @@
+slug,nombre,color,descripcion,orden
+ingenieria-software,Ingeniería de Software,#B6D7A8,"Programación, desarrollo web y móvil, análisis de requerimientos, ingeniería y calidad de software",1
+teoria-computacion,Teoría y Metodologías de la Computación,#6D9EEB,"Estructuras de datos, teoría de la computación, compiladores, inteligencia artificial y tecnologías emergentes",2
+administracion-informacion,Administración de la Información,#F4CCCC,"Bases de datos, administración de bases de datos y ciencia de datos",3
+infraestructura-ti,Infraestructura de TI,#B4A7D6,"Redes, sistemas operativos, diseño digital, arquitectura de computadoras y servidores",4
+computacion-empresarial,Computación Empresarial,#FFF2CC,"Sistemas de información, seguridad, auditoría, industria y proyectos de TI",5
+ciencias-basicas,Ciencias Básicas,#D0E0E3,"Matemáticas, estadística y física",6
+formacion-complementaria,Formación Complementaria,#999999,"Inglés, administración, contabilidad, instalaciones eléctricas y seminario de investigación",7
+formacion-general,Formación General,#FFFFFF,"Español, filosofía, sociología, historia, optativas y práctica profesional",8

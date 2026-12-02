@@ -15,7 +15,7 @@ class UpdateAsignaturaRequest extends FormRequest
 
     public function rules(): array
     {
-        $reglas = $this->reglasBase((int) $this->route('id'));
+        $reglas = $this->reglasBase($this->idActual());
 
         foreach ($reglas as $campo => $lista) {
             if ($campo !== 'requisitos.*') {

@@ -25,8 +25,20 @@ abstract class Controller
     protected function verificarEliminable(Model $modelo): void
     {
         if (method_exists($modelo, 'motivoParaNoEliminar') && $motivo = $modelo->motivoParaNoEliminar()) {
-            throw new HttpResponseException(response()->json(['message' => $motivo], 409));
+            $this->detener($motivo, 409);
         }
+    }
+
+    /**
+     * Corta la acción: en la API con JSON (409, 422…); en el sitio web regresa
+     * a la página anterior con el mensaje en session('error').
+     */
+    protected function detener(string $motivo, int $estado): never
+    {
+        $api = request()->is('api/*') || request()->expectsJson();
+        $cuerpo = $estado === 422 ? ['message' => $motivo, 'errors' => ['id' => [$motivo]]] : ['message' => $motivo];
+
+        throw new HttpResponseException($api ? response()->json($cuerpo, $estado) : back()->with('error', $motivo));
     }
 
     /**
@@ -56,9 +68,7 @@ abstract class Controller
             $registro = $clase::onlyTrashed()->lockForUpdate()->findOrFail($id);
 
             if (method_exists($registro, 'motivoParaNoRestaurar') && $motivo = $registro->motivoParaNoRestaurar()) {
-                throw new HttpResponseException(response()->json([
-                    'message' => $motivo, 'errors' => ['id' => [$motivo]],
-                ], 422));
+                $this->detener($motivo, 422);
             }
 
             $registro->restore();

@@ -11,6 +11,17 @@ trait ReglasAsignatura
 {
     use AvisaPapelera;
 
+    /**
+     * Id de la asignatura que se edita: en la API la ruta trae {id};
+     * en el panel trae {asignatura} (modelo). Null al crear.
+     */
+    protected function idActual(): ?int
+    {
+        $valor = $this->route('id') ?? $this->route('asignatura');
+
+        return $valor instanceof Asignatura ? $valor->id : ($valor ? (int) $valor : null);
+    }
+
     protected function prepareForValidation(): void
     {
         if ($this->filled('codigo')) {
@@ -57,7 +68,7 @@ trait ReglasAsignatura
                 return;
             }
 
-            $actual = $this->route('id') ? Asignatura::find($this->route('id')) : null;
+            $actual = $this->idActual() ? Asignatura::find($this->idActual()) : null;
             $anio = (int) $this->input('anio', $actual?->anio);
             $periodo = (int) $this->input('periodo', $actual?->periodo);
 

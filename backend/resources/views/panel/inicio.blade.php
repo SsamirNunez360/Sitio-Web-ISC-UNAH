@@ -1,20 +1,37 @@
-@extends('layouts.sitio')
+@extends('layouts.panel')
 
-{{-- Inicio del panel. Los módulos (asignaturas, docentes, etc.) se agregan en los siguientes commits. --}}
+{{-- Inicio del panel: cuenta del usuario y accesos a los módulos que su rol puede usar. --}}
 @section('titulo', 'Panel')
 
-@section('contenido')
-    <x-banda-titulo titulo="Panel administrativo" :subtitulo="'Bienvenido, ' . $usuario->name" />
-    <section class="seccion">
-        <div class="contenedor tarjeta" style="max-width: 720px">
-            <h2>Su cuenta</h2>
-            <p><strong>Usuario:</strong> {{ $usuario->username }}</p>
-            <p><strong>Correo:</strong> {{ $usuario->email }}</p>
-            <p><strong>Rol:</strong> <span class="pildora">{{ config('sitio.roles.' . $usuario->role?->nombre, 'Sin rol') }}</span></p>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="btn btn--borde">Cerrar sesión</button>
-            </form>
-        </div>
-    </section>
+@section('panel')
+    <div class="cabecera">
+        <h2>Bienvenido, {{ $usuario->name }}</h2>
+        <span class="pildora">{{ config('sitio.roles.' . $usuario->role?->nombre, 'Sin rol') }}</span>
+    </div>
+
+    <div class="modulos">
+        @foreach (config('sitio.modulos') as $ruta => $modulo)
+            @if ($ruta !== 'panel.inicio' && $usuario->tieneRol(...$modulo['roles']))
+                <a href="{{ route($ruta) }}" class="tarjeta modulo">
+                    <h3>{{ $modulo['texto'] }}</h3>
+                    <p class="ayuda">Crear, buscar, editar y enviar a la papelera.</p>
+                </a>
+            @endif
+        @endforeach
+        @foreach (['Docentes', 'Noticias', 'Secciones', 'Reconocimientos'] as $pendiente)
+            <div class="tarjeta modulo modulo--pendiente">
+                <h3>{{ $pendiente }}</h3>
+                <p class="ayuda">Próximamente.</p>
+            </div>
+        @endforeach
+    </div>
+
+    <div class="tarjeta" style="margin-top: 1.5rem; max-width: 560px">
+        <h3>Su cuenta</h3>
+        <p><strong>Usuario:</strong> {{ $usuario->username }}<br><strong>Correo:</strong> {{ $usuario->email }}</p>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="btn btn--borde">Cerrar sesión</button>
+        </form>
+    </div>
 @endsection

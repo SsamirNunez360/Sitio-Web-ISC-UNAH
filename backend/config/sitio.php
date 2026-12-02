@@ -19,6 +19,12 @@ return [
         'clases' => 'Clases aperturadas',
     ],
 
+    // Menú del panel: nombre de ruta => texto y roles que lo ven.
+    'modulos' => [
+        'panel.inicio' => ['texto' => 'Inicio', 'roles' => ['admin', 'jefe_departamento', 'coordinador', 'directiva', 'docente', 'editor']],
+        'panel.asignaturas.index' => ['texto' => 'Asignaturas', 'roles' => ['admin']],
+    ],
+
     'roles' => [
         'admin' => 'Administrador del sitio',
         'jefe_departamento' => 'Jefe de departamento',

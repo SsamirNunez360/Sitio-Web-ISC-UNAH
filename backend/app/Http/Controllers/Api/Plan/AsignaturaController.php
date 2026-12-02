@@ -14,8 +14,6 @@ use Illuminate\Http\Response;
 
 class AsignaturaController extends Controller
 {
-    private const CAMPOS = ['area_id', 'codigo', 'nombre', 'uv', 'anio', 'periodo', 'columna', 'tipo', 'es_laboratorio'];
-
     /**
      * GET /api/asignaturas (público) ?area_id= &anio= &periodo= &tipo= &buscar= &orden=
      * Sin ?orden= se ordena como en el plan: año, periodo y columna.
@@ -50,16 +48,14 @@ class AsignaturaController extends Controller
 
     public function store(StoreAsignaturaRequest $request): JsonResponse
     {
-        $asignatura = new Asignatura;
-        $this->guardar($asignatura, $request->validated());
+        $asignatura = (new Asignatura)->guardarDatos($request->validated());
 
         return (new AsignaturaResource($asignatura->load(['area', 'requisitos'])))->response()->setStatusCode(201);
     }
 
     public function update(UpdateAsignaturaRequest $request, int $id): AsignaturaResource
     {
-        $asignatura = Asignatura::findOrFail($id);
-        $this->guardar($asignatura, $request->validated());
+        $asignatura = Asignatura::findOrFail($id)->guardarDatos($request->validated());
 
         return new AsignaturaResource($asignatura->load(['area', 'requisitos', 'habilita']));
     }
@@ -84,19 +80,5 @@ class AsignaturaController extends Controller
     public function restaurar(int $id): AsignaturaResource
     {
         return new AsignaturaResource($this->sacarDePapelera(Asignatura::class, $id)->load('area'));
-    }
-
-    private function guardar(Asignatura $asignatura, array $datos): void
-    {
-        foreach (self::CAMPOS as $campo) {
-            if (array_key_exists($campo, $datos)) {
-                $asignatura->{$campo} = $datos[$campo];
-            }
-        }
-        $asignatura->save();
-
-        if (array_key_exists('requisitos', $datos)) {
-            $asignatura->requisitos()->sync($datos['requisitos']);
-        }
     }
 }

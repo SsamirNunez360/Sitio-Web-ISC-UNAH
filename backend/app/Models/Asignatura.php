@@ -13,6 +13,9 @@ class Asignatura extends ModelBase
 
     public const TIPOS = ['carrera', 'general', 'optativa', 'practica'];
 
+    /** Campos de negocio que se guardan desde la API y el panel (nunca los de auditoría). */
+    public const CAMPOS = ['area_id', 'codigo', 'nombre', 'uv', 'anio', 'periodo', 'columna', 'tipo', 'es_laboratorio'];
+
     protected array $buscables = ['codigo', 'nombre'];
 
     protected array $ordenables = ['codigo', 'nombre', 'uv', 'anio', 'created_at'];
@@ -63,5 +66,24 @@ class Asignatura extends ModelBase
     public function motivoParaNoRestaurar(): ?string
     {
         return Area::withTrashed()->find($this->area_id)?->trashed() ? 'Primero restaure su área.' : null;
+    }
+
+    /**
+     * Asigna los datos validados, guarda y sincroniza los requisitos si vienen.
+     */
+    public function guardarDatos(array $datos): self
+    {
+        foreach (self::CAMPOS as $campo) {
+            if (array_key_exists($campo, $datos)) {
+                $this->{$campo} = $datos[$campo];
+            }
+        }
+        $this->save();
+
+        if (array_key_exists('requisitos', $datos)) {
+            $this->requisitos()->sync($datos['requisitos']);
+        }
+
+        return $this;
     }
 }

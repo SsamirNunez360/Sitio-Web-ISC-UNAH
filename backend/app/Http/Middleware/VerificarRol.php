@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Uso en rutas: ->middleware('rol:admin') o ->middleware('rol:admin,jefe_departamento')
+ * En la API responde JSON 403; en el sitio web muestra la página 403.
  */
 class VerificarRol
 {
@@ -16,7 +17,11 @@ class VerificarRol
         $user = $request->user();
 
         if (! $user || ! $user->loadMissing('role')->tieneRol(...$roles)) {
-            return response()->json(['message' => 'No tiene permiso para esta acción.'], 403);
+            $mensaje = 'No tiene permiso para esta acción.';
+
+            return $request->is('api/*') || $request->expectsJson()
+                ? response()->json(['message' => $mensaje], 403)
+                : abort(403, $mensaje);
         }
 
         return $next($request);

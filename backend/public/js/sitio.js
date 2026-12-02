@@ -23,3 +23,10 @@ document.querySelectorAll('[data-nombre-carrera]').forEach((bloque) => {
     setTimeout(() => (ocupado = false), 7500);
   });
 });
+
+// Confirmación antes de eliminar (formularios con data-confirmar).
+document.querySelectorAll('form[data-confirmar]').forEach((formulario) => {
+  formulario.addEventListener('submit', (evento) => {
+    if (!window.confirm(formulario.dataset.confirmar)) evento.preventDefault();
+  });
+});

@@ -1,0 +1,49 @@
+/* Botones, formularios, alertas y banda de título. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.65rem 1.25rem; border: 2px solid transparent; border-radius: var(--isc-radio);
+  font: 600 0.95rem var(--isc-fuente); text-decoration: none; cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn--primario { background: var(--isc-azul); color: #fff; }
+.btn--secundario { background: var(--isc-amarillo); color: var(--isc-azul-oscuro); }
+.btn--borde { background: transparent; border-color: var(--isc-azul); color: var(--isc-azul); }
+.btn--peligro { background: var(--isc-error); color: #fff; }
+.btn--bloque { width: 100%; }
+
+.campo { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+.campo label { font-weight: 600; color: var(--isc-azul-oscuro); }
+.campo input, .campo select, .campo textarea {
+  padding: 0.65rem 0.75rem; border: 1px solid var(--isc-gris-borde); border-radius: var(--isc-radio);
+  font: 1rem var(--isc-fuente); color: var(--isc-texto); background: #fff;
+}
+.campo [aria-invalid='true'] { border-color: var(--isc-error); }
+.campo__error { color: var(--isc-error); font-size: 0.875rem; }
+
+.alerta { padding: 0.75rem 1rem; border-radius: var(--isc-radio); margin-bottom: 1rem; font-size: 0.95rem; }
+.alerta--error { background: #FDECEA; color: var(--isc-error); }
+.alerta--exito { background: #E8F5E9; color: var(--isc-exito); }
+
+.saltar {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--isc-amarillo); color: var(--isc-azul-oscuro); padding: 0.5rem 1rem;
+}
+.saltar:focus { left: 1rem; top: 1rem; }
+
+.banda { background: var(--isc-azul-titulo); padding: 2.5rem 0; border-bottom: 4px solid var(--isc-amarillo); }
+.banda__titulo { color: var(--isc-amarillo); text-transform: uppercase; font-size: 2.25rem; margin: 0; letter-spacing: 0.02em; }
+.banda__subtitulo { color: #fff; margin: 0.5rem 0 0; max-width: 60ch; }
+@media (max-width: 576px) { .banda__titulo { font-size: 1.6rem; } }
+
+.centrada { max-width: 640px; margin: 0 auto; text-align: center; }
+.centrada h2 { margin-top: 1rem; }
+
+/* Login */
+.acceso { min-height: 60vh; display: grid; place-items: center; padding: 3rem 1rem; background: var(--isc-gris-fondo); }
+.acceso__tarjeta { width: 100%; max-width: 420px; }
+.acceso__logo { width: 96px; height: 96px; margin: 0 auto 1rem; }
+.acceso__titulo { text-align: center; font-size: 1.6rem; }
+.acceso__ayuda { text-align: center; margin: 0 0 1.5rem; font-size: 0.95rem; }
+.recordar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.95rem; }

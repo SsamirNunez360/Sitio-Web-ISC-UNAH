@@ -26,10 +26,14 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configurarLimites(): void
     {
-        $demasiados = fn () => response()->json(
-            ['message' => 'Demasiados intentos. Espere un minuto e intente de nuevo.'],
-            429
-        );
+        // En la API responde JSON; en el sitio web regresa al formulario con el mensaje.
+        $demasiados = function (Request $request, array $headers) {
+            $mensaje = 'Demasiados intentos. Espere un minuto e intente de nuevo.';
+
+            return $request->is('api/*') || $request->expectsJson()
+                ? response()->json(['message' => $mensaje], 429, $headers)
+                : back()->withErrors(['login' => $mensaje])->onlyInput('login');
+        };
 
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinute(6)

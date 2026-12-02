@@ -1,0 +1,83 @@
+/* Guía de estilo ISC: colores, tipografía y elementos base. */
+:root {
+  --isc-azul-titulo: #2B3A67;
+  --isc-azul: #40649A;
+  --isc-azul-oscuro: #12286B;
+  --isc-turquesa: #4E9AB8;
+  --isc-azul-pie: #30527F;
+  --isc-amarillo: #F9CD46;
+  --isc-gris-fondo: #F6F7F9;
+  --isc-gris-borde: #DDE1E8;
+  --isc-texto: #444444;
+  --isc-enlace: #2F6F8A;
+  --isc-exito: #2E7D32;
+  --isc-error: #C62828;
+
+  --isc-radio: 6px;
+  --isc-radio-pildora: 999px;
+  --isc-sombra: 0 2px 8px rgba(18, 40, 107, 0.08);
+  --isc-ancho-max: 1200px;
+  --isc-fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--isc-fuente);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--isc-texto);
+  background: #fff;
+}
+
+h1, h2, h3 { color: var(--isc-azul-oscuro); line-height: 1.25; margin: 0 0 0.75rem; }
+h1 { font-size: 2rem; font-weight: 700; }
+h2 { font-size: 1.5rem; font-weight: 700; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+
+a { color: var(--isc-enlace); }
+a:focus-visible, button:focus-visible, input:focus-visible {
+  outline: 3px solid var(--isc-amarillo);
+  outline-offset: 2px;
+}
+
+img { max-width: 100%; height: auto; display: block; }
+
+.contenedor {
+  width: 100%;
+  max-width: var(--isc-ancho-max);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.seccion { padding: 3rem 0; }
+.seccion--gris { background: var(--isc-gris-fondo); }
+
+.pildora {
+  display: inline-block;
+  padding: 0.15rem 0.75rem;
+  border-radius: var(--isc-radio-pildora);
+  background: var(--isc-amarillo);
+  color: var(--isc-azul-oscuro);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.tarjeta {
+  background: #fff;
+  border-radius: var(--isc-radio);
+  box-shadow: var(--isc-sombra);
+  padding: 1.5rem;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Pie siempre abajo y menú fijo (sticky) respecto al body. */
+body { display: flex; flex-direction: column; min-height: 100vh; }
+.principal { flex: 1; }

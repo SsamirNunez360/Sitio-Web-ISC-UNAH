@@ -1,7 +1,39 @@
 <?php
 
+use App\Http\Controllers\Web\Auth\SesionController;
+use App\Http\Controllers\Web\Panel\PanelController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+/*
+ * Sitio público (Blade, renderizado en el servidor).
+ */
+Route::view('/', 'publico.inicio')->name('inicio');
+
+// Secciones que se construyen en los siguientes commits.
+$pendientes = [
+    'la-carrera' => ['carrera', 'La carrera'],
+    'plan-de-estudio' => ['plan', 'Plan de estudio'],
+    'maestros' => ['maestros', 'Maestros'],
+    'actividades' => ['actividades', 'Actividades'],
+    'noticias' => ['noticias', 'Noticias'],
+    'clases-aperturadas' => ['clases', 'Clases aperturadas'],
+];
+foreach ($pendientes as $url => [$nombre, $seccion]) {
+    Route::view($url, 'publico.pendiente', ['seccion' => $seccion])->name($nombre);
+}
+
+/*
+ * Inicio y cierre de sesión.
+ */
+Route::middleware('guest')->group(function () {
+    Route::get('login', [SesionController::class, 'create'])->name('login');
+    Route::post('login', [SesionController::class, 'store'])->middleware('throttle:login')->name('login.store');
+});
+Route::post('logout', [SesionController::class, 'destroy'])->middleware('auth')->name('logout');
+
+/*
+ * Panel administrativo: solo usuarios autenticados.
+ */
+Route::middleware('auth')->prefix('panel')->name('panel.')->group(function () {
+    Route::get('/', PanelController::class)->name('inicio');
 });

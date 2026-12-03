@@ -18,7 +18,7 @@
                 </a>
             @endif
         @endforeach
-        @foreach (['Noticias', 'Secciones', 'Reconocimientos'] as $pendiente)
+        @foreach (['Secciones', 'Reconocimientos'] as $pendiente)
             <div class="tarjeta modulo modulo--pendiente">
                 <h3>{{ $pendiente }}</h3>
                 <p class="ayuda">Próximamente.</p>

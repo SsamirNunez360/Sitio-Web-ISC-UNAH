@@ -11,4 +11,5 @@ return [
     'areas' => [App\Models\Area::class, 'nombre', 'Áreas'],
     'asignaturas' => [App\Models\Asignatura::class, 'nombre', 'Asignaturas'],
     'docentes' => [App\Models\Docente::class, 'nombre_completo', 'Docentes'],
+    'noticias' => [App\Models\Noticia::class, 'titulo', 'Noticias'],
 ];

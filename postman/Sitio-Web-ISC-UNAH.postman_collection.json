@@ -98,6 +98,18 @@
     {
       "key": "docente_id",
       "value": ""
+    },
+    {
+      "key": "noticia_slug",
+      "value": ""
+    },
+    {
+      "key": "noticia_id",
+      "value": ""
+    },
+    {
+      "key": "token_docente",
+      "value": ""
     }
   ],
   "item": [
@@ -5160,6 +5172,918 @@
                 {
                   "key": "token",
                   "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Noticias",
+      "description": "Módulo 3 · Noticias. Público /noticias (solo publicadas) y gestión /gestion/noticias para administrador y editor: borrador → publicada, filtros por categoría, estado y rango de fechas (desde, hasta), papelera y restauración.",
+      "item": [
+        {
+          "name": "Noticias públicas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/noticias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "noticias"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Paginadas', () => pm.expect(j.meta).to.have.property('total'));",
+                  "pm.test('Solo publicadas', () => j.data.forEach(n => pm.expect(n.estado).to.eql('publicada')));",
+                  "pm.test('Más recientes primero', () => pm.expect(j.data[0].publicado_en >= j.data[1].publicado_en).to.be.true);",
+                  "pm.test('Sin auditoría en lo público', () => pm.expect(j.data[0]).to.not.have.property('auditoria'));",
+                  "pm.collectionVariables.set('noticia_slug', j.data[0].slug);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Noticia pública por slug",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/noticias/{{noticia_slug}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "noticias",
+                "{{noticia_slug}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Trae el contenido', () => pm.expect(pm.response.json().data.contenido).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar públicas por categoría y fechas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/noticias?categoria=logro&desde=2023-01-01&hasta=2025-12-31",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "noticias"
+              ],
+              "query": [
+                {
+                  "key": "categoria",
+                  "value": "logro"
+                },
+                {
+                  "key": "desde",
+                  "value": "2023-01-01"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2025-12-31"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.response.json().data.forEach(n => { pm.test('Logro de ' + n.publicado_en.slice(0,4), () => { pm.expect(n.categoria).to.eql('logro'); pm.expect(n.publicado_en.slice(0,4) >= '2023').to.be.true; }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login editor (gestiona noticias)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"editor\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_editor', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login docente (sin permiso)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"docente\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_docente', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear noticia en borrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Convocatoria de prueba {{sufijo}}\",\n  \"categoria\": \"convocatoria\",\n  \"resumen\": \"Resumen de la convocatoria de prueba.\",\n  \"contenido\": \"Contenido completo de la convocatoria de prueba.\",\n  \"estado\": \"borrador\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sufijo', Date.now().toString().slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const n = pm.response.json().data;",
+                  "pm.test('Borrador sin fecha', () => { pm.expect(n.estado).to.eql('borrador'); pm.expect(n.publicado_en).to.eql(null); });",
+                  "pm.test('Slug generado del título', () => pm.expect(n.slug).to.eql('convocatoria-de-prueba-' + pm.collectionVariables.get('sufijo')));",
+                  "pm.test('created_by del editor', () => pm.expect(n.auditoria.created_by).to.be.a('number'));",
+                  "pm.collectionVariables.set('noticia_id', n.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "El borrador no es público (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/noticias/convocatoria-de-prueba-{{sufijo}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "noticias",
+                "convocatoria-de-prueba-{{sufijo}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con datos inválidos (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Hola\",\n  \"categoria\": \"chisme\",\n  \"resumen\": \"corto\",\n  \"contenido\": \"\",\n  \"estado\": \"visible\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "const e = pm.response.json().errors;",
+                  "pm.test('Valida categoría, estado y resumen', () => { pm.expect(e).to.have.property('categoria'); pm.expect(e).to.have.property('estado'); pm.expect(e).to.have.property('resumen'); });",
+                  "pm.test('Mensaje en español', () => pm.expect(e.titulo[0]).to.include('título'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publicar la noticia",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias/{{noticia_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias",
+                "{{noticia_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Convocatoria de prueba editada\",\n  \"estado\": \"publicada\",\n  \"publicado_en\": \"2026-12-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const n = pm.response.json().data;",
+                  "pm.test('Publicada con fecha', () => { pm.expect(n.estado).to.eql('publicada'); pm.expect(n.publicado_en).to.include('2026-12-01'); });",
+                  "pm.test('El slug no cambia al editar', () => pm.expect(n.slug).to.eql('convocatoria-de-prueba-' + pm.collectionVariables.get('sufijo')));",
+                  "pm.test('updated_by lleno', () => pm.expect(n.auditoria.updated_by).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ahora sí es pública",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/noticias/convocatoria-de-prueba-{{sufijo}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "noticias",
+                "convocatoria-de-prueba-{{sufijo}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Gestión: filtrar por estado y buscar",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias?estado=publicada&buscar=prueba",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "publicada"
+                },
+                {
+                  "key": "buscar",
+                  "value": "prueba"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solo publicadas', () => pm.response.json().data.forEach(n => pm.expect(n.estado).to.eql('publicada')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Docente intenta crear noticia (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"No permitido\",\n  \"categoria\": \"aviso\",\n  \"resumen\": \"Resumen no permitido.\",\n  \"contenido\": \"Contenido no permitido.\",\n  \"estado\": \"borrador\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear noticia sin token (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Sin token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar noticia (papelera)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias/{{noticia_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias",
+                "{{noticia_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "La eliminada ya no es pública (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/noticias/convocatoria-de-prueba-{{sufijo}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "noticias",
+                "convocatoria-de-prueba-{{sufijo}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Noticias en la papelera",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias/papelera",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias",
+                "papelera"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const n = pm.response.json().data.find(x => x.id === Number(pm.collectionVariables.get('noticia_id')));",
+                  "pm.test('Con deleted_by', () => pm.expect(n.auditoria.deleted_by).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restaurar noticia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias/{{noticia_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias",
+                "{{noticia_id}}",
+                "restaurar"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar la noticia de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/gestion/noticias/{{noticia_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "gestion",
+                "noticias",
+                "{{noticia_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
                   "type": "string"
                 }
               ]

@@ -57,3 +57,11 @@
 
 .avatar { display: inline-block; border-radius: 50%; object-fit: cover; vertical-align: middle; }
 .avatar--iniciales { display: inline-grid; place-items: center; background: var(--isc-azul-titulo); color: var(--isc-amarillo); font-weight: 700; }
+
+.filtros--noticias { grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)) auto; }
+@media (max-width: 900px) { .filtros--noticias { grid-template-columns: 1fr 1fr; } }
+.etiqueta--publicada { background: #E8F5E9; color: var(--isc-exito); }
+.etiqueta--programada { background: #FFF8E1; color: #8a6d00; }
+.etiqueta--borrador { background: #ECEFF1; color: #555; }
+.miniatura { display: block; max-width: 220px; border-radius: var(--isc-radio); margin: 0.5rem 0; }
+.noticia__imagen { width: 100%; max-height: 360px; object-fit: cover; border-radius: var(--isc-radio); margin-bottom: 1rem; }

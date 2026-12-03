@@ -17,3 +17,4 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
 require __DIR__.'/api/nucleo.php';
 require __DIR__.'/api/plan.php';
+require __DIR__.'/api/maestros.php';

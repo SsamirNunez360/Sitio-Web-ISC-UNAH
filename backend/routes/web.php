@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\Auth\SesionController;
 use App\Http\Controllers\Web\Panel\AsignaturaController;
+use App\Http\Controllers\Web\Panel\DocenteController;
 use App\Http\Controllers\Web\Panel\PanelController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,11 +39,17 @@ Route::post('logout', [SesionController::class, 'destroy'])->middleware('auth')-
 Route::middleware('auth')->prefix('panel')->name('panel.')->group(function () {
     Route::get('/', PanelController::class)->name('inicio');
 
-    // Módulo 1 · Asignaturas (plan de estudio): solo administración.
+    // Solo administración. Módulo 1 · Asignaturas (plan de estudio).
     Route::middleware('rol:admin')->group(function () {
         Route::get('asignaturas/papelera', [AsignaturaController::class, 'papelera'])->name('asignaturas.papelera');
         Route::post('asignaturas/{id}/restaurar', [AsignaturaController::class, 'restaurar'])
             ->whereNumber('id')->name('asignaturas.restaurar');
         Route::resource('asignaturas', AsignaturaController::class);
+
+        // Módulo 2 · Docentes.
+        Route::get('docentes/papelera', [DocenteController::class, 'papelera'])->name('docentes.papelera');
+        Route::post('docentes/{id}/restaurar', [DocenteController::class, 'restaurar'])
+            ->whereNumber('id')->name('docentes.restaurar');
+        Route::resource('docentes', DocenteController::class);
     });
 });

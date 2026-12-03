@@ -90,6 +90,14 @@
     {
       "key": "auditoria_area_id",
       "value": ""
+    },
+    {
+      "key": "villanueva_id",
+      "value": ""
+    },
+    {
+      "key": "docente_id",
+      "value": ""
     }
   ],
   "item": [
@@ -4112,6 +4120,1046 @@
                 {
                   "key": "token",
                   "value": "{{token_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Docentes",
+      "description": "Módulo 2 · Docentes. Directorio público (/maestros) y CRUD del administrador (/docentes) con búsqueda, filtros (tipo, activo, publicado, area_id), paginación, papelera y restauración. Ejecute antes la carpeta 05 para tener isc305_id.",
+      "item": [
+        {
+          "name": "Directorio público de Maestros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/maestros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "maestros"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Público: solo docentes publicados y activos, ordenados por nombre."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('Paginado (data, links, meta)', () => { pm.expect(j.data).to.be.an('array'); pm.expect(j.meta).to.have.property('total'); });",
+                  "pm.test('Los 7 docentes de la carrera', () => pm.expect(j.meta.total).to.be.at.least(7));",
+                  "pm.test('Traen áreas calculadas', () => pm.expect(j.data[0].areas).to.be.an('array'));",
+                  "pm.test('Sin datos de auditoría en lo público', () => pm.expect(j.data[0]).to.not.have.property('auditoria'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"admin\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login editor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"editor\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_editor', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar docentes (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes?per_page=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "5"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('5 por página', () => pm.expect(j.data.length).to.be.at.most(5));",
+                  "pm.test('Trae auditoría', () => pm.expect(j.data[0].auditoria).to.have.property('created_by'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Buscar docente por nombre",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes?buscar=Villanueva",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "Villanueva"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Encuentra al PhD. Villanueva', () => pm.expect(pm.response.json().data[0].nombre_corto).to.eql('PhD. Villanueva'));",
+                  "pm.collectionVariables.set('villanueva_id', pm.response.json().data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar por tipo externo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes?tipo=externo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "externo"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solo externos', () => pm.response.json().data.forEach(d => pm.expect(d.tipo).to.eql('externo')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver docente con áreas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes/{{villanueva_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes",
+                "{{villanueva_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Puede impartir Seminario de Investigación', () => pm.expect(d.asignaturas.map(a => a.codigo)).to.include('ISC-552'));",
+                  "pm.test('Áreas calculadas', () => pm.expect(d.areas.length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear docente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_completo\": \"Docente de Prueba {{sufijo}}\",\n  \"nombre_corto\": \"Ing. Prueba\",\n  \"tratamiento\": \"Ing.\",\n  \"tipo\": \"externo\",\n  \"grado\": \"maestria\",\n  \"correo\": \"Docente.Prueba{{sufijo}}@UNAH.edu.hn\",\n  \"asignaturas\": [\n    \"{{isc305_id}}\"\n  ],\n  \"created_by\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Necesita isc305_id (lo llena la carpeta 05). Para subir foto use form-data con el campo 'foto'."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('sufijo', Date.now().toString().slice(-6));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Correo en minúsculas', () => pm.expect(d.correo).to.eql('docente.prueba' + pm.collectionVariables.get('sufijo') + '@unah.edu.hn'));",
+                  "pm.test('Áreas calculadas de sus clases', () => pm.expect(d.areas.length).to.be.at.least(1));",
+                  "pm.test('created_by del token', () => pm.expect(d.auditoria.created_by).to.be.a('number'));",
+                  "pm.collectionVariables.set('docente_id', d.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con correo repetido (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_completo\": \"Otro docente\",\n  \"nombre_corto\": \"Ing. Otro\",\n  \"tratamiento\": \"Ing.\",\n  \"tipo\": \"planta\",\n  \"correo\": \"docente.prueba{{sufijo}}@unah.edu.hn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "pm.test('Error en correo', () => pm.expect(pm.response.json().errors).to.have.property('correo'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear con datos inválidos (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_completo\": \"Ab\",\n  \"nombre_corto\": \"X\",\n  \"tratamiento\": \"Dr.\",\n  \"tipo\": \"temporal\",\n  \"correo\": \"no-es-correo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('422', () => pm.response.to.have.status(422));",
+                  "const e = pm.response.json().errors;",
+                  "pm.test('Valida tratamiento y tipo', () => { pm.expect(e).to.have.property('tratamiento'); pm.expect(e).to.have.property('tipo'); });",
+                  "pm.test('Mensajes en español', () => pm.expect(e.nombre_completo[0]).to.include('nombre completo'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar docente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes/{{docente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes",
+                "{{docente_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"planta\",\n  \"activo\": false,\n  \"asignaturas\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data;",
+                  "pm.test('Cambió a planta e inactivo', () => { pm.expect(d.tipo).to.eql('planta'); pm.expect(d.activo).to.eql(false); });",
+                  "pm.test('Sin clases ya no tiene áreas', () => pm.expect(d.areas.length).to.eql(0));",
+                  "pm.test('updated_by lleno', () => pm.expect(d.auditoria.updated_by).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrar inactivos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes?activo=0",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ],
+              "query": [
+                {
+                  "key": "activo",
+                  "value": "0"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solo inactivos', () => pm.response.json().data.forEach(d => pm.expect(d.activo).to.eql(false)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inactivo no sale en Maestros (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/maestros/{{docente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "maestros",
+                "{{docente_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editor intenta crear docente (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_completo\": \"No permitido\",\n  \"nombre_corto\": \"Ing. No\",\n  \"tratamiento\": \"Ing.\",\n  \"tipo\": \"planta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_editor}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear docente sin token (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_completo\": \"Sin token\",\n  \"nombre_corto\": \"Ing. Sin\",\n  \"tratamiento\": \"Ing.\",\n  \"tipo\": \"planta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar docente (papelera)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes/{{docente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes",
+                "{{docente_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver docente eliminado (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes/{{docente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes",
+                "{{docente_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Docentes en la papelera",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes/papelera",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes",
+                "papelera"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json().data.find(x => x.id === Number(pm.collectionVariables.get('docente_id')));",
+                  "pm.test('Está en la papelera con deleted_by', () => pm.expect(d.auditoria.deleted_by).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restaurar docente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes/{{docente_id}}/restaurar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes",
+                "{{docente_id}}",
+                "restaurar"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('deleted_by en null', () => pm.expect(pm.response.json().data.auditoria.deleted_by).to.eql(null));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar el docente de prueba",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/docentes/{{docente_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "docentes",
+                "{{docente_id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
                   "type": "string"
                 }
               ]

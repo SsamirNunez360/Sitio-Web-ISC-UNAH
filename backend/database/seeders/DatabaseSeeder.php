@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             AreaSeeder::class,
             AsignaturaSeeder::class,
+            DocenteSeeder::class,
         ]);
     }
 }

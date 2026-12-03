@@ -31,6 +31,12 @@ class Asignatura extends ModelBase
         return $this->belongsTo(Area::class);
     }
 
+    /** Docentes que pueden impartirla. */
+    public function docentes(): BelongsToMany
+    {
+        return $this->belongsToMany(Docente::class)->withTimestamps();
+    }
+
     /** Lo que hay que aprobar antes de llevar esta asignatura. */
     public function requisitos(): BelongsToMany
     {

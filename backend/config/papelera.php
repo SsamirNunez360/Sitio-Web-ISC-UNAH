@@ -10,4 +10,5 @@ return [
     'usuarios' => [App\Models\User::class, 'username', 'Usuarios'],
     'areas' => [App\Models\Area::class, 'nombre', 'Áreas'],
     'asignaturas' => [App\Models\Asignatura::class, 'nombre', 'Asignaturas'],
+    'docentes' => [App\Models\Docente::class, 'nombre_completo', 'Docentes'],
 ];

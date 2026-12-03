@@ -23,6 +23,7 @@ return [
     'modulos' => [
         'panel.inicio' => ['texto' => 'Inicio', 'roles' => ['admin', 'jefe_departamento', 'coordinador', 'directiva', 'docente', 'editor']],
         'panel.asignaturas.index' => ['texto' => 'Asignaturas', 'roles' => ['admin']],
+        'panel.docentes.index' => ['texto' => 'Docentes', 'roles' => ['admin']],
     ],
 
     'roles' => [

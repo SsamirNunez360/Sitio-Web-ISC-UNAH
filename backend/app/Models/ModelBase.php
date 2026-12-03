@@ -25,8 +25,10 @@ abstract class ModelBase extends Model
 
     protected static function booted(): void
     {
+        // Sin sesión (seeders o consola) se conserva el responsable que asignó el seeder.
+        // El cliente nunca puede enviarlo: no está en $fillable ni en los campos que guardan los controladores.
         static::creating(function (ModelBase $model) {
-            $model->created_by = Auth::id();
+            $model->created_by = Auth::id() ?? $model->created_by;
             $model->updated_by = null;
             $model->deleted_by = null;
             $model->deleted_at = null;

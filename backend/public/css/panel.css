@@ -10,7 +10,7 @@
 .cabecera h2 { margin: 0; }
 .cabecera__acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
-.filtros { display: grid; grid-template-columns: 2fr repeat(3, 1fr) auto; gap: 0.75rem; align-items: end; margin-bottom: 1rem; }
+.filtros { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) auto; gap: 0.75rem; align-items: end; margin-bottom: 1rem; }
 .filtros .campo { margin: 0; }
 .filtros__botones { display: flex; gap: 0.5rem; }
 @media (max-width: 900px) { .filtros { grid-template-columns: 1fr 1fr; } .filtros__botones { grid-column: 1 / -1; } }
@@ -54,3 +54,6 @@
 .modulos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .modulo { text-decoration: none; color: inherit; border-top: 4px solid var(--isc-azul); }
 .modulo--pendiente { opacity: 0.6; border-top-color: var(--isc-gris-borde); }
+
+.avatar { display: inline-block; border-radius: 50%; object-fit: cover; vertical-align: middle; }
+.avatar--iniciales { display: inline-grid; place-items: center; background: var(--isc-azul-titulo); color: var(--isc-amarillo); font-weight: 700; }
